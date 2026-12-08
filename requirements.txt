@@ -1,0 +1,4 @@
+requests>=2.31
+warcio>=1.7
+pyarrow>=14.0
+langid>=1.1.6

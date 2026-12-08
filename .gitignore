@@ -1,0 +1,9 @@
+# Üretilen veri shard'ları
+out/
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
