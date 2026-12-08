@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 """
 check_parquet_tr.py
-Parquet shard'ını açar, satır sayısını ve ilk 10 text satırını ekrana basar.
+Parquet shard'ını açar, satır sayısını, kolonları ve ilk 1000 text satırının önizlemesini ekrana basar.
 """
 
-import pyarrow.parquet as pq
 import sys
+
+import pyarrow.parquet as pq
+
+# Windows'ta (cp1252/cp1254 konsol veya dosyaya yönlendirme) Türkçe karakterlerde çökmesin
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 if len(sys.argv) < 2:
     print("Kullanım: python check_parquet_tr.py <parquet_dosyasi>")

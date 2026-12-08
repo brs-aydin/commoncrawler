@@ -27,6 +27,13 @@ import hashlib
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 
+# Windows'ta (cp1252/cp1254 konsol veya dosyaya yönlendirme) Türkçe karakterlerde çökmesin
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # Dependency checks with friendly hints
 missing = []
 try:
@@ -61,7 +68,7 @@ RETRY = 4
 DEFAULT_MIN_CHARS = 120
 DEFAULT_DEDUP = "exact"  # options: "none", "exact"
 DEFAULT_ROWS_PER_SHARD = 20000
-DEFAULT_LOG_EVERY = 500
+DEFAULT_LOG_EVERY = 5000  # incelenen kayıt sayısı
 
 def prompt_user() -> Tuple[str, int, str]:
     print("=== CommonCrawler Türkçe Korpus Uygulaması ===")
@@ -165,6 +172,10 @@ def main():
     for widx, wet_url in enumerate(wet_urls, 1):
         for uri, text in stream_wet_records(wet_url, ua):
             total_seen += 1
+            if total_seen % log_every == 0:
+                elapsed = time.time() - start_time
+                print(f"[PROGRESS] wet_files={widx}/{len(wet_urls)} total={total_seen} kept={kept} "
+                      f"shards={file_idx} time={elapsed:.0f}s")
             if not text or len(text) < min_chars:
                 continue
 
@@ -190,10 +201,6 @@ def main():
                     print(f"\n[DONE] shards={file_idx} kept={kept} total_seen={total_seen} time={elapsed:.1f}s")
                     return
 
-            if total_seen % log_every == 0:
-                elapsed = time.time() - start_time
-                print(f"[PROGRESS] wet_files={widx}/{len(wet_urls)} total={total_seen} kept={kept} "
-                      f"shards={file_idx} time={elapsed:.0f}s")
 
         time.sleep(0.1 + random.random()*0.2)
 

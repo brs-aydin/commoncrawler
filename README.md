@@ -4,6 +4,7 @@
 ![Apache Arrow](https://img.shields.io/badge/PyArrow-Parquet-D22128?logo=apache&logoColor=white)
 ![Common Crawl](https://img.shields.io/badge/Kaynak-Common%20Crawl-2A9D8F)
 ![Dil](https://img.shields.io/badge/Odak-T%C3%BCrk%C3%A7e%20NLP-E30A17)
+![Lisans](https://img.shields.io/badge/Lisans-MIT-green)
 
 **CommonCrawler**, [Common Crawl](https://commoncrawl.org/) web arşivindeki milyarlarca sayfa arasından **Türkçe olanları otomatik olarak bulan**, tekrarları silen ve sonucu **Parquet** formatında kaydeden açık kaynak bir Python aracıdır. WARC dosyalarını diske indirmez; düz metin içeren **WET** dosyalarını internet üzerinden **akış (stream)** olarak okur. AWS hesabı, Hugging Face hesabı veya büyük disk alanı gerektirmez.
 
@@ -30,6 +31,7 @@ Türkçe büyük dil modeli (LLM) ön-eğitimi, ince ayar (fine-tuning), embeddi
 - [Sınırlamalar](#sınırlamalar)
 - [Sık sorulan sorular](#sık-sorulan-sorular)
 - [English summary](#english-summary)
+- [Lisans](#lisans)
 
 ---
 
@@ -166,16 +168,20 @@ rows_per_shard  : 20000
 min_chars       : 120
 dedup           : exact
 user_agent      : tr-dataset/1.0 (contact: example@gmail.com)
-log_every       : 500
+log_every       : 5000
 ----------------
 
 [INFO] WET dosya sayısı: 100000
+[PROGRESS] wet_files=1/100000 total=5000 kept=50 shards=0 time=10s
+[PROGRESS] wet_files=1/100000 total=10000 kept=125 shards=0 time=20s
+[PROGRESS] wet_files=1/100000 total=15000 kept=172 shards=0 time=31s
+[PROGRESS] wet_files=1/100000 total=20000 kept=252 shards=0 time=41s
 [WRITE] out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet  (+300 satır)
 
-[DONE] shards=1 kept=300 total_seen=23452 time=60.1s
+[DONE] shards=1 kept=300 total_seen=23738 time=49.5s
 ```
 
-`total_seen` incelenen tüm web sayfası kaydını, `kept` tutulan Türkçe sayfa sayısını gösterir. Bu örnekte 23.452 sayfadan 300'ü Türkçe ve tekrarsızdı (≈ %1,3).
+`total_seen` incelenen tüm web sayfası kaydını, `kept` tutulan Türkçe sayfa sayısını gösterir. `[PROGRESS]` satırları her 5.000 kayıtta bir basılır. Bu örnekte 23.738 sayfadan 300'ü Türkçe ve tekrarsızdı (≈ %1,3).
 
 Program istenen sayıya ulaşmadan manifest biterse eldeki satırları yazar ve `[END]` mesajıyla durur.
 
@@ -235,7 +241,7 @@ Toplam satır sayısını, kolon adlarını ve ilk 1.000 satırın her birinden 
 python check_parquet_tr.py out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet > onizleme.txt
 ```
 
-> **Windows notu:** Türkçe karakterlerde `UnicodeEncodeError` alırsanız `python -X utf8 check_parquet_tr.py ...` şeklinde çalıştırın veya terminalde `chcp 65001` komutunu kullanın.
+Çıktı her zaman UTF-8 olarak yazılır; Windows konsolunda veya dosyaya yönlendirmede Türkçe karakterler sorun çıkarmaz.
 
 ---
 
@@ -248,7 +254,7 @@ Varsayılan değerler `cc_tr_app.py` dosyasının başındaki sabitlerle belirle
 | `DEFAULT_ROWS_PER_SHARD` | `20000` | Parquet dosyası başına satır sayısı |
 | `DEFAULT_MIN_CHARS` | `120` | Bundan kısa metinler atlanır |
 | `DEFAULT_DEDUP` | `"exact"` | `"exact"`: SHA1 ile tekrar silme, `"none"`: kapalı |
-| `DEFAULT_LOG_EVERY` | `500` | İlerleme logu sıklığı (incelenen kayıt sayısı) |
+| `DEFAULT_LOG_EVERY` | `5000` | Her kaç incelenen kayıtta bir `[PROGRESS]` satırı basılacağı |
 | `TIMEOUT` | `60` | HTTP istek zaman aşımı (saniye) |
 | `RETRY` | `4` | Bir WET dosyası için yeniden deneme sayısı |
 
@@ -260,10 +266,10 @@ Süre büyük ölçüde internet bağlantınıza ve `langid`'in hızına bağlı
 
 | Ölçüt | Değer |
 | --- | --- |
-| İncelenen sayfa | 23.452 |
+| İncelenen sayfa | 23.738 |
 | Tutulan Türkçe sayfa | 300 (≈ %1,3) |
-| Süre | 60 saniye |
-| Çıktı boyutu | ≈ 1,06 MB (300 satır, Parquet varsayılan sıkıştırma) |
+| Süre | ≈ 50 saniye |
+| Çıktı boyutu | ≈ 1,09 MB (300 satır, Parquet varsayılan sıkıştırma) |
 
 Bu orana göre kabaca tahmin: **100.000 Türkçe sayfa** için birkaç milyon kaydın incelenmesi gerekir; bu da tek makinede **saatler** mertebesinde sürer. Büyük korpuslar için programı farklı snapshot'larla paralel çalıştırabilirsiniz (her snapshot kendi `out/<SNAPSHOT>_tr/` klasörüne yazar).
 
@@ -282,7 +288,7 @@ flowchart LR
     P2 --> M[LLM eğitimi / RAG]
 ```
 
-Yukarıdaki 300 satırlık örnek çıktı ParqClean'den geçirildiğinde 297 satır kabul edildi; 1 satır base64 bloğu, 2 satır da alfabe dışı karakter oranı nedeniyle elendi.
+Yukarıdaki 300 satırlık örnek çıktı ParqClean'den geçirildiğinde 298 satır kabul edildi; 1 satır base64 bloğu, 1 satır da alfabe dışı karakter oranı nedeniyle elendi.
 
 ---
 
@@ -300,7 +306,6 @@ Yukarıdaki 300 satırlık örnek çıktı ParqClean'den geçirildiğinde 297 sa
 - Kaldığı yerden devam etme (resume) özelliği yoktur; program durdurulursa yeniden başlatıldığında manifest'in başından başlar.
 - Tek iş parçacığıyla çalışır; WET dosyaları sırayla işlenir.
 - Dil tespiti metnin ilk 4.000 karakterine bakar; çok dilli sayfalar yanlış sınıflandırılabilir.
-- İlerleme logu yalnızca kabul edilen bir kayıt, incelenen kayıt sayısının `log_every` katına denk geldiğinde basılır; bu nedenle uzun süre ilerleme mesajı görünmeyebilir. Program bu sırada çalışmaya devam eder.
 - Çıktı metni Common Crawl'ın ham metin çıkarımıdır; menü, alt bilgi ve çerez uyarıları gibi şablon metinler temizlenmez.
 
 ---
@@ -332,7 +337,7 @@ Ham Common Crawl metni gürültülüdür. Eğitimden önce kalite filtreleme, ki
 
 ## English summary
 
-**CommonCrawler** is a lightweight, interactive Python tool that builds a **Turkish text corpus from Common Crawl**. It downloads a snapshot's `wet.paths.gz` manifest, **streams WET files over HTTPS** (no WARC download, no AWS/S3, no Hugging Face account), keeps `conversion` records longer than 120 characters, detects Turkish with `langid`, removes exact duplicates via SHA1, and writes **Parquet shards** (20,000 rows each) with `url` and `text` columns until the requested row count is reached. In a reference run on `CC-MAIN-2025-30`, it scanned 23,452 pages and kept 300 Turkish pages (~1.3%) in 60 seconds. Pair it with **ParqClean** for normalization, PII (Turkish national ID) filtering and quality filtering before LLM training. Works for other languages by changing a single language code.
+**CommonCrawler** is a lightweight, interactive Python tool that builds a **Turkish text corpus from Common Crawl**. It downloads a snapshot's `wet.paths.gz` manifest, **streams WET files over HTTPS** (no WARC download, no AWS/S3, no Hugging Face account), keeps `conversion` records longer than 120 characters, detects Turkish with `langid`, removes exact duplicates via SHA1, and writes **Parquet shards** (20,000 rows each) with `url` and `text` columns until the requested row count is reached. In a reference run on `CC-MAIN-2025-30`, it scanned 23,738 pages and kept 300 Turkish pages (~1.3%) in about 50 seconds. Pair it with **ParqClean** for normalization, PII (Turkish national ID) filtering and quality filtering before LLM training. Works for other languages by changing a single language code.
 
 ```bash
 pip install -r requirements.txt
@@ -350,8 +355,15 @@ commoncrawler/
 ├── requirements.txt      # Bağımlılıklar
 ├── docs/screenshots/     # README ekran görüntüleri
 ├── .gitignore            # out/ ve *.parquet git'e eklenmez
+├── LICENSE               # MIT lisansı
 └── README.md
 ```
+
+---
+
+## Lisans
+
+[MIT](LICENSE) lisansı ile dağıtılır. Ticari kullanım dahil serbestçe kullanabilir, değiştirebilir ve dağıtabilirsiniz; tek koşul lisans ve telif bildiriminin korunmasıdır. Toplanan web metinlerinin telif hakları bu lisansın kapsamında değildir; bkz. [Etik kullanım, telif ve KVKK](#etik-kullanım-telif-ve-kvkk).
 
 ---
 
