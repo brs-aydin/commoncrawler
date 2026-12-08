@@ -1,121 +1,122 @@
-# CommonCrawler — Common Crawl'dan Türkçe Metin Korpusu (Dataset) Oluşturma Aracı
+# CommonCrawler — Build a Turkish Text Corpus from Common Crawl
+
+**English** | [Türkçe](README.tr.md)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Apache Arrow](https://img.shields.io/badge/PyArrow-Parquet-D22128?logo=apache&logoColor=white)
-![Common Crawl](https://img.shields.io/badge/Kaynak-Common%20Crawl-2A9D8F)
-![Dil](https://img.shields.io/badge/Odak-T%C3%BCrk%C3%A7e%20NLP-E30A17)
-![Lisans](https://img.shields.io/badge/Lisans-MIT-green)
+![Common Crawl](https://img.shields.io/badge/Source-Common%20Crawl-2A9D8F)
+![Language](https://img.shields.io/badge/Focus-Turkish%20NLP-E30A17)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-**CommonCrawler**, [Common Crawl](https://commoncrawl.org/) web arşivindeki milyarlarca sayfa arasından **Türkçe olanları otomatik olarak bulan**, tekrarları silen ve sonucu **Parquet** formatında kaydeden açık kaynak bir Python aracıdır. WARC dosyalarını diske indirmez; düz metin içeren **WET** dosyalarını internet üzerinden **akış (stream)** olarak okur. AWS hesabı, Hugging Face hesabı veya büyük disk alanı gerektirmez.
+**CommonCrawler** is an open-source Python tool that **finds Turkish pages** among the billions of pages in the [Common Crawl](https://commoncrawl.org/) web archive, removes duplicates, and saves the result as **Parquet**. It never downloads WARC files to disk: it **streams** the plain-text **WET** files over HTTPS. No AWS account, no Hugging Face account and no large disk are required.
 
-Türkçe büyük dil modeli (LLM) ön-eğitimi, ince ayar (fine-tuning), embedding modeli eğitimi, RAG ve dilbilim araştırmaları için **kendi Türkçe web korpusunuzu** sıfırdan üretmenizi sağlar.
+Use it to build **your own Turkish web corpus** from scratch for LLM pre-training, fine-tuning, embedding model training, RAG and linguistic research.
 
-> 📌 Bu uygulama **Radius Teknoloji** tarafından geliştirilmiştir.
-
----
-
-## İçindekiler
-
-- [Ne işe yarar?](#ne-işe-yarar)
-- [Ekran görüntüleri](#ekran-görüntüleri)
-- [Nasıl çalışır?](#nasıl-çalışır)
-- [Özellikler](#özellikler)
-- [Kurulum](#kurulum)
-- [Kullanım](#kullanım)
-- [Çıktı formatı](#çıktı-formatı)
-- [Çıktıyı kontrol etme](#çıktıyı-kontrol-etme)
-- [Yapılandırma](#yapılandırma)
-- [Performans: ne kadar sürer?](#performans-ne-kadar-sürer)
-- [ParqClean ile temizleme](#parqclean-ile-temizleme)
-- [Etik kullanım, telif ve KVKK](#etik-kullanım-telif-ve-kvkk)
-- [Sınırlamalar](#sınırlamalar)
-- [Sık sorulan sorular](#sık-sorulan-sorular)
-- [English summary](#english-summary)
-- [Lisans](#lisans)
+> 📌 Developed by **Radius Teknoloji**.
 
 ---
 
-## Ne işe yarar?
+## Table of contents
 
-**Common Crawl**, 2008'den beri web'i düzenli olarak tarayan ve her ay milyarlarca sayfalık arşivi (snapshot) ücretsiz yayınlayan kâr amacı gütmeyen bir projedir. Ancak:
-
-- Bir snapshot yüzlerce terabayttır; içindeki Türkçe sayfaların oranı yalnızca **%1 civarındadır**.
-- Hazır Türkçe veri setleri (OSCAR, mC4, CulturaX vb.) belirli bir tarihte dondurulmuştur; güncel web verisine, kendi filtrelerinize veya kaynak URL'lere ihtiyacınız olduğunda yetersiz kalır.
-- Tüm arşivi indirip işlemek ciddi altyapı (bulut, Spark kümesi, terabaytlarca disk) gerektirir.
-
-CommonCrawler bu süreci **tek bir komuta** indirir: Hangi snapshot'tan kaç Türkçe sayfa istediğinizi söylersiniz, araç WET dosyalarını sırayla akış olarak okur, Türkçe sayfaları ayıklar ve hedef sayıya ulaşınca durur. Sonuçta elinizde her satırında **kaynak URL** ve **sayfanın düz metni** bulunan, doğrudan pandas, Hugging Face `datasets`, DuckDB veya Spark ile açılabilen Parquet dosyaları olur.
-
-**Kimler için?**
-
-- Türkçe LLM veya dil modeli eğiten araştırmacılar ve ML mühendisleri
-- Güncel Türkçe web metnine ihtiyaç duyan NLP, arama ve RAG projeleri
-- Türkçe dilbilim, sözlük, terim çıkarma veya içerik analizi yapan akademisyenler
-- Hazır veri setlerine bağımlı kalmadan kendi korpusunu oluşturmak isteyen veri ekipleri
-
----
-
-## Ekran görüntüleri
-
-**1. Veri çekimi:** Snapshot, hedef satır sayısı ve iletişim e-postası sorulur; araç Türkçe sayfaları toplayıp Parquet shard'ı olarak yazar.
-
-![CommonCrawler çalışırken: CC-MAIN-2025-30 snapshot'ından 300 Türkçe sayfa çekilmesi, ayarlar ve tamamlanma çıktısı](docs/screenshots/01-calisma.png)
-
-**2. Çıktı kontrolü:** `check_parquet_tr.py` ile toplam satır sayısı, kolonlar ve metin önizlemesi görüntülenir.
-
-![check_parquet_tr.py çıktısı: 300 satırlık Türkçe Parquet dosyasının kolonları ve ilk satırların önizlemesi](docs/screenshots/02-kontrol.png)
-
-> Ekran görüntüleri gerçek bir çalıştırmadan alınmıştır. Görsellerdeki telefon numarası ve e-posta adresleri gizlilik için maskelenmiştir.
+- [Why?](#why)
+- [Screenshots](#screenshots)
+- [How it works](#how-it-works)
+- [Features](#features)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Output format](#output-format)
+- [Inspecting the output](#inspecting-the-output)
+- [Configuration](#configuration)
+- [Performance](#performance)
+- [Cleaning with ParqClean](#cleaning-with-parqclean)
+- [Responsible use, copyright and privacy](#responsible-use-copyright-and-privacy)
+- [Limitations](#limitations)
+- [FAQ](#faq)
+- [License](#license)
 
 ---
 
-## Nasıl çalışır?
+## Why?
+
+**Common Crawl** is a non-profit that has crawled the web since 2008 and publishes regular snapshots of billions of pages for free. However:
+
+- A single snapshot is hundreds of terabytes, and only **around 1%** of it is Turkish.
+- Ready-made Turkish datasets (OSCAR, mC4, CulturaX, …) are frozen at a point in time. They fall short when you need fresh web data, your own filters, or source URLs.
+- Downloading and processing a full snapshot requires serious infrastructure (cloud, a Spark cluster, terabytes of disk).
+
+CommonCrawler reduces this to **a single command**: you choose a snapshot and how many Turkish pages you want; the tool streams WET files one by one, keeps the Turkish pages and stops when the target is reached. You end up with Parquet files where every row holds the **source URL** and the **page's plain text**, ready for pandas, Hugging Face `datasets`, DuckDB or Spark.
+
+**Who is it for?**
+
+- Researchers and ML engineers training Turkish LLMs or language models
+- NLP, search and RAG projects that need up-to-date Turkish web text
+- Academics working on Turkish linguistics, lexicography, terminology extraction or content analysis
+- Data teams that want their own corpus instead of depending on frozen datasets
+
+---
+
+## Screenshots
+
+**1. Collecting data:** the tool asks for the snapshot, the target row count and a contact e-mail, then writes Turkish pages as Parquet shards.
+
+![CommonCrawler collecting 300 Turkish pages from the CC-MAIN-2025-30 snapshot: settings, progress and completion output](docs/screenshots/01-calisma.png)
+
+**2. Inspecting the output:** `check_parquet_tr.py` prints the row count, columns and a text preview.
+
+![check_parquet_tr.py output: columns and preview of the first rows of a 300-row Turkish Parquet file](docs/screenshots/02-kontrol.png)
+
+> Screenshots are from real runs. Phone numbers and e-mail addresses are masked for privacy. The interactive prompts are in Turkish; see [Usage](#usage) for an English explanation of each prompt.
+
+---
+
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Snapshot seçimi<br/>ör. CC-MAIN-2025-30] --> B[wet.paths.gz<br/>manifest indirilir]
-    B --> C[WET dosyası<br/>HTTP stream]
-    C --> D{Metin ≥ 120<br/>karakter?}
-    D -- hayır --> X[Atla]
-    D -- evet --> E{langid:<br/>Türkçe mi?}
-    E -- hayır --> X
-    E -- evet --> F{SHA1 ile<br/>daha önce görüldü mü?}
-    F -- evet --> X
-    F -- hayır --> G[Satıra ekle<br/>url + text]
-    G --> H{20.000 satır ya da<br/>hedefe ulaşıldı mı?}
-    H -- evet --> I[(Parquet shard<br/>yaz)]
-    H -- hayır --> C
+    A[Pick a snapshot<br/>e.g. CC-MAIN-2025-30] --> B[Download<br/>wet.paths.gz manifest]
+    B --> C[Stream WET file<br/>over HTTP]
+    C --> D{Text ≥ 120<br/>chars?}
+    D -- no --> X[Skip]
+    D -- yes --> E{langid:<br/>Turkish?}
+    E -- no --> X
+    E -- yes --> F{SHA1 already<br/>seen?}
+    F -- yes --> X
+    F -- no --> G[Add row<br/>url + text]
+    G --> H{20,000 rows or<br/>target reached?}
+    H -- yes --> I[(Write Parquet<br/>shard)]
+    H -- no --> C
 ```
 
-Adım adım:
+Step by step:
 
-1. **Manifest:** `https://data.commoncrawl.org/crawl-data/<SNAPSHOT>/wet.paths.gz` indirilir. Bir snapshot'ta tipik olarak **100.000 civarında** WET dosyası bulunur.
-2. **Akış okuma:** Her WET dosyası HTTP üzerinden akış olarak açılır ve `warcio` ile kayıt kayıt okunur. Dosya diske kaydedilmez. Ağ hatalarında 4 kez yeniden denenir.
-3. **Kayıt seçimi:** Yalnızca `conversion` tipindeki (HTML'den çıkarılmış düz metin) kayıtlar işlenir; her kaydın `WARC-Target-URI` başlığı kaynak URL olarak alınır.
-4. **Uzunluk filtresi:** 120 karakterden kısa metinler (boş sayfalar, yönlendirmeler, hata sayfaları) atlanır.
-5. **Dil tespiti:** Metnin ilk 4.000 karakteri [`langid`](https://github.com/saffsd/langid.py) ile sınıflandırılır; yalnızca `tr` olarak etiketlenenler tutulur. `langid` saf Python'dur, derleme veya model indirme gerektirmez.
-6. **Tekrar silme:** Metnin SHA1 özeti hesaplanır; aynı metin ikinci kez gelirse atlanır (birebir/exact dedup).
-7. **Shard yazımı:** Her 20.000 satırda bir yeni Parquet dosyası yazılır. Hedef satır sayısına ulaşıldığında son shard yazılır ve program durur.
-8. **Nezaket:** Her WET dosyası arasında 0,1–0,3 saniye beklenir ve isteklerde iletişim e-postası içeren bir `User-Agent` gönderilir.
-
----
-
-## Özellikler
-
-- 🌊 **Diske indirmeden akış:** WET dosyaları stream edilir; yalnızca seçilen Türkçe metinler diske yazılır.
-- 🇹🇷 **Otomatik Türkçe tespiti:** `langid` ile, derleme gerektirmeyen dil sınıflandırması.
-- ♻️ **Exact dedup:** SHA1 özetiyle birebir tekrar eden sayfaların elenmesi.
-- 🔗 **Kaynak URL korunur:** Her satırda metnin geldiği sayfanın adresi bulunur; alan adı bazlı filtreleme ve atıf mümkündür.
-- 📦 **Parquet shard'ları:** 20.000 satırlık dosyalar hâlinde, büyük veri araçlarıyla doğrudan uyumlu çıktı.
-- 💬 **İnteraktif kullanım:** Komut satırı argümanı ezberlemeye gerek yok; araç gerekli bilgileri sorar ve doğrular.
-- 🎯 **Hedef odaklı:** İstediğiniz satır sayısına ulaşınca durur; 1.000 satırlık deneme de 1 milyon satırlık korpus da aynı komutla.
-- 🪶 **Hafif:** Yalnızca 4 Python paketi; AWS, Hugging Face hesabı, GPU veya Spark gerekmez.
-- 🧪 **Kontrol aracı:** `check_parquet_tr.py` ile çıktıyı anında inceleme.
+1. **Manifest:** downloads `https://data.commoncrawl.org/crawl-data/<SNAPSHOT>/wet.paths.gz`. A snapshot typically contains **about 100,000** WET files.
+2. **Streaming:** each WET file is opened as an HTTP stream and parsed record by record with `warcio`. Nothing is saved to disk. Network errors are retried 4 times.
+3. **Record selection:** only `conversion` records (plain text extracted from HTML) are processed; the `WARC-Target-URI` header becomes the source URL.
+4. **Length filter:** texts shorter than 120 characters (empty pages, redirects, error pages) are skipped.
+5. **Language detection:** the first 4,000 characters are classified with [`langid`](https://github.com/saffsd/langid.py); only pages labelled `tr` are kept. `langid` is pure Python — no compilation or model download.
+6. **Deduplication:** a SHA1 hash of the text is computed; if the same text appears again it is skipped (exact dedup).
+7. **Sharding:** a new Parquet file is written every 20,000 rows. When the target is reached, the last shard is written and the program exits.
+8. **Politeness:** waits 0.1–0.3 s between WET files and sends a `User-Agent` that includes your contact e-mail.
 
 ---
 
-## Kurulum
+## Features
 
-**Gereksinimler:** Python 3.10 veya üzeri (3.12 önerilir) ve internet bağlantısı.
+- 🌊 **Streaming, no downloads:** WET files are streamed; only the selected Turkish text is written to disk.
+- 🇹🇷 **Automatic Turkish detection:** language classification with `langid`, nothing to compile.
+- ♻️ **Exact dedup:** identical pages are removed via SHA1 hashes.
+- 🔗 **Source URLs kept:** every row carries the page URL, enabling per-domain filtering and attribution.
+- 📦 **Parquet shards:** 20,000-row files that work directly with big-data tooling.
+- 💬 **Interactive:** no CLI flags to remember — the tool asks for what it needs and validates it.
+- 🎯 **Target-driven:** stops at the requested row count; the same command works for a 1,000-row test or a 1M-row corpus.
+- 🪶 **Lightweight:** just 4 Python packages; no AWS, Hugging Face account, GPU or Spark.
+- 🧪 **Inspection tool:** `check_parquet_tr.py` for a quick look at the output.
+
+---
+
+## Installation
+
+**Requirements:** Python 3.10+ (3.12 recommended) and an internet connection.
 
 ```bash
 git clone https://github.com/brs-aydin/commoncrawler.git
@@ -130,32 +131,32 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-| Paket | Ne için? |
+| Package | Purpose |
 | --- | --- |
-| `requests` | WET manifest'ini ve dosyalarını HTTP üzerinden akış olarak okumak |
-| `warcio` | WARC/WET kayıtlarını ayrıştırmak |
-| `pyarrow` | Parquet dosyalarını yazmak ve okumak |
-| `langid` | Dil tespiti (Türkçe filtresi) |
+| `requests` | Streams the WET manifest and files over HTTP |
+| `warcio` | Parses WARC/WET records |
+| `pyarrow` | Writes and reads Parquet |
+| `langid` | Language detection (Turkish filter) |
 
-Paketlerden biri eksikse araç çalışmaz ve eksik paketleri kurmak için gereken komutu ekrana yazar.
+If a package is missing, the tool exits and prints the exact install command.
 
 ---
 
-## Kullanım
+## Usage
 
 ```bash
 python cc_tr_app.py
 ```
 
-Araç sırasıyla üç şey sorar:
+The tool asks three questions (prompts are in Turkish):
 
-| Soru | Örnek | Açıklama |
-| --- | --- | --- |
-| CC-MAIN sürümü | `CC-MAIN-2025-30` | Common Crawl snapshot kimliği. `CC-MAIN-YYYY-WW` biçiminde olmalıdır. Güncel liste: [commoncrawl.org/get-started](https://commoncrawl.org/get-started) |
-| Toplam satır | `100000` | Toplanacak Türkçe sayfa sayısı. Hedefe ulaşınca program durur. |
-| E-posta | `ad@alanadi.com` | `User-Agent` başlığına eklenir; Common Crawl'ın önerdiği nezaket kuralıdır. Boş bırakılırsa `example@gmail.com` kullanılır. |
+| Prompt | Meaning | Example | Notes |
+| --- | --- | --- | --- |
+| `Hangi CC-MAIN sürümü?` | Which snapshot? | `CC-MAIN-2025-30` | Must match `CC-MAIN-YYYY-WW`. Current list: [commoncrawl.org/get-started](https://commoncrawl.org/get-started) |
+| `Toplam kaç satır almak istiyorsun?` | How many rows? | `100000` | Number of Turkish pages to collect. The program stops when reached. |
+| `User-Agent için iletişim e-postan` | Contact e-mail | `you@example.com` | Added to the `User-Agent` header, as Common Crawl recommends. Defaults to `example@gmail.com` if left empty. |
 
-Örnek çalıştırma:
+Example run:
 
 ```text
 === CommonCrawler Türkçe Korpus Uygulaması ===
@@ -184,192 +185,182 @@ log_every       : 5000
 [DONE] shards=1 kept=300 total_seen=23738 time=49.5s
 ```
 
-`total_seen` incelenen tüm web sayfası kaydını, `kept` tutulan Türkçe sayfa sayısını gösterir. `[PROGRESS]` satırları her 5.000 kayıtta bir basılır. Bu örnekte 23.738 sayfadan 300'ü Türkçe ve tekrarsızdı (≈ %1,3).
+`total_seen` is the number of web page records inspected and `kept` is the number of Turkish pages saved. A `[PROGRESS]` line is printed every 5,000 records. In this run, 300 of 23,738 pages were Turkish and unique (≈ 1.3%).
 
-Program istenen sayıya ulaşmadan manifest biterse eldeki satırları yazar ve `[END]` mesajıyla durur.
+If the manifest runs out before the target is reached, the remaining rows are written and the program stops with an `[END]` message.
 
 ---
 
-## Çıktı formatı
+## Output format
 
-Dosyalar, programı çalıştırdığınız dizine göre şu yapıda oluşur:
+Files are created relative to the directory you run the program from:
 
 ```text
 out/
 └── CC-MAIN-2025-30_tr/
-    ├── CC-MAIN-2025-30_tr_0000.parquet   # 20.000 satır
-    ├── CC-MAIN-2025-30_tr_0001.parquet   # 20.000 satır
+    ├── CC-MAIN-2025-30_tr_0000.parquet   # 20,000 rows
+    ├── CC-MAIN-2025-30_tr_0001.parquet   # 20,000 rows
     └── ...
 ```
 
-| Kolon | Tip | Açıklama |
+| Column | Type | Description |
 | --- | --- | --- |
-| `url` | `string` | Sayfanın orijinal adresi (`WARC-Target-URI`) |
-| `text` | `string` | Common Crawl'ın HTML'den çıkardığı düz metin (satır sonları korunur) |
+| `url` | `string` | Original page URL (`WARC-Target-URI`) |
+| `text` | `string` | Plain text extracted from HTML by Common Crawl (line breaks preserved) |
 
-Python'da okumak için:
+Read it in Python:
 
 ```python
 import pyarrow.parquet as pq
-tablo = pq.read_table("out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet")
-print(tablo.num_rows, tablo.column_names)
+table = pq.read_table("out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet")
+print(table.num_rows, table.column_names)
 ```
 
-Tüm shard'ları Hugging Face `datasets` ile tek veri seti olarak yüklemek için:
+Load all shards as one Hugging Face dataset:
 
 ```python
 from datasets import load_dataset
 ds = load_dataset("parquet", data_files="out/CC-MAIN-2025-30_tr/*.parquet")["train"]
 ```
 
-DuckDB ile alan adı bazlı hızlı analiz:
+Quick per-domain analysis with DuckDB:
 
 ```sql
-SELECT regexp_extract(url, '://([^/]+)', 1) AS alan_adi, count(*) AS sayfa
+SELECT regexp_extract(url, '://([^/]+)', 1) AS domain, count(*) AS pages
 FROM 'out/CC-MAIN-2025-30_tr/*.parquet'
 GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
 ```
 
 ---
 
-## Çıktıyı kontrol etme
+## Inspecting the output
 
 ```bash
 python check_parquet_tr.py out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet
 ```
 
-Toplam satır sayısını, kolon adlarını ve ilk 1.000 satırın her birinden 300 karakterlik bir önizlemeyi yazdırır. Çıktı uzunsa bir dosyaya yönlendirebilirsiniz:
+Prints the row count, column names and a 300-character preview of each of the first 1,000 rows. Redirect to a file for long outputs:
 
 ```bash
-python check_parquet_tr.py out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet > onizleme.txt
+python check_parquet_tr.py out/CC-MAIN-2025-30_tr/CC-MAIN-2025-30_tr_0000.parquet > preview.txt
 ```
 
-Çıktı her zaman UTF-8 olarak yazılır; Windows konsolunda veya dosyaya yönlendirmede Türkçe karakterler sorun çıkarmaz.
+Output is always written as UTF-8, so Turkish characters work in the Windows console and when redirecting to a file.
 
 ---
 
-## Yapılandırma
+## Configuration
 
-Varsayılan değerler `cc_tr_app.py` dosyasının başındaki sabitlerle belirlenir ve ihtiyaca göre düzenlenebilir:
+Defaults are constants at the top of `cc_tr_app.py`:
 
-| Sabit | Varsayılan | Açıklama |
+| Constant | Default | Description |
 | --- | --- | --- |
-| `DEFAULT_ROWS_PER_SHARD` | `20000` | Parquet dosyası başına satır sayısı |
-| `DEFAULT_MIN_CHARS` | `120` | Bundan kısa metinler atlanır |
-| `DEFAULT_DEDUP` | `"exact"` | `"exact"`: SHA1 ile tekrar silme, `"none"`: kapalı |
-| `DEFAULT_LOG_EVERY` | `5000` | Her kaç incelenen kayıtta bir `[PROGRESS]` satırı basılacağı |
-| `TIMEOUT` | `60` | HTTP istek zaman aşımı (saniye) |
-| `RETRY` | `4` | Bir WET dosyası için yeniden deneme sayısı |
+| `DEFAULT_ROWS_PER_SHARD` | `20000` | Rows per Parquet file |
+| `DEFAULT_MIN_CHARS` | `120` | Shorter texts are skipped |
+| `DEFAULT_DEDUP` | `"exact"` | `"exact"`: SHA1 dedup, `"none"`: disabled |
+| `DEFAULT_LOG_EVERY` | `5000` | Print a `[PROGRESS]` line every N inspected records |
+| `TIMEOUT` | `60` | HTTP request timeout (seconds) |
+| `RETRY` | `4` | Retries per WET file |
 
 ---
 
-## Performans: ne kadar sürer?
+## Performance
 
-Süre büyük ölçüde internet bağlantınıza ve `langid`'in hızına bağlıdır. Referans ölçüm (tek iş parçacığı, standart ofis bağlantısı, `CC-MAIN-2025-30`):
+Run time depends mostly on your connection and `langid` speed. Reference run (single thread, regular office connection, `CC-MAIN-2025-30`):
 
-| Ölçüt | Değer |
+| Metric | Value |
 | --- | --- |
-| İncelenen sayfa | 23.738 |
-| Tutulan Türkçe sayfa | 300 (≈ %1,3) |
-| Süre | ≈ 50 saniye |
-| Çıktı boyutu | ≈ 1,09 MB (300 satır, Parquet varsayılan sıkıştırma) |
+| Pages inspected | 23,738 |
+| Turkish pages kept | 300 (≈ 1.3%) |
+| Time | ≈ 50 seconds |
+| Output size | ≈ 1.09 MB (300 rows, default Parquet compression) |
 
-Bu orana göre kabaca tahmin: **100.000 Türkçe sayfa** için birkaç milyon kaydın incelenmesi gerekir; bu da tek makinede **saatler** mertebesinde sürer. Büyük korpuslar için programı farklı snapshot'larla paralel çalıştırabilirsiniz (her snapshot kendi `out/<SNAPSHOT>_tr/` klasörüne yazar).
+Rough estimate: **100,000 Turkish pages** require inspecting several million records, i.e. **hours** on a single machine. For large corpora, run several instances on different snapshots in parallel (each writes to its own `out/<SNAPSHOT>_tr/` folder).
 
 ---
 
-## ParqClean ile temizleme
+## Cleaning with ParqClean
 
-Common Crawl metinleri menü, çerez uyarısı, telefon numarası gibi gürültüler içerir. Kardeş proje **[ParqClean](https://github.com/brs-aydin/parqclean)**, bu çıktıyı doğrudan girdi olarak alıp NFKC normalizasyonu, mojibake düzeltme, TC Kimlik No içeren satırları eleme, alfabe filtresi ve tekrar silme uygular.
+Common Crawl text contains noise such as menus, cookie banners and phone numbers. The companion project **[ParqClean](https://github.com/brs-aydin/parqclean)** takes this output directly and applies NFKC normalization, mojibake repair, removal of rows containing Turkish national ID numbers, an alphabet filter and deduplication.
 
 ```mermaid
 flowchart LR
     CC[(Common Crawl)] --> RC[CommonCrawler]
-    RC --> P1[(url, text<br/>Parquet shard'ları)]
+    RC --> P1[(url, text<br/>Parquet shards)]
     P1 --> PC[ParqClean]
-    PC --> P2[(Temiz korpus<br/>Parquet / JSONL)]
-    P2 --> M[LLM eğitimi / RAG]
+    PC --> P2[(Clean corpus<br/>Parquet / JSONL)]
+    P2 --> M[LLM training / RAG]
 ```
 
-Yukarıdaki 300 satırlık örnek çıktı ParqClean'den geçirildiğinde 298 satır kabul edildi; 1 satır base64 bloğu, 1 satır da alfabe dışı karakter oranı nedeniyle elendi.
+When the 300-row sample above was passed through ParqClean, 298 rows were kept; 1 was dropped for a base64 blob and 1 for its out-of-alphabet character ratio.
 
 ---
 
-## Etik kullanım, telif ve KVKK
+## Responsible use, copyright and privacy
 
-- **Common Crawl kullanım koşulları:** Veriye erişim [Common Crawl Terms of Use](https://commoncrawl.org/terms-of-use) kapsamındadır. `User-Agent`'a gerçek bir iletişim adresi yazmanız ve aşırı paralel istekten kaçınmanız önerilir.
-- **Telif hakkı:** Toplanan metinlerin telif hakları ilgili web sitelerine aittir. Veriyi yeniden dağıtmadan veya ticari bir modelde kullanmadan önce hukuki değerlendirme yapın.
-- **Kişisel veriler (KVKK / GDPR):** Web metinleri telefon numarası, e-posta, adres ve TC Kimlik No gibi kişisel veriler içerebilir. Bu araç kişisel veri filtrelemesi **yapmaz**; eğitim öncesinde ParqClean gibi bir temizleme adımı kullanmanız önerilir.
-
----
-
-## Sınırlamalar
-
-- Tekrar silme **birebir** eşleşmeye dayanır ve yalnızca tek çalıştırma içinde geçerlidir; neredeyse aynı sayfaları (near-duplicate) veya farklı çalıştırmalar arasındaki tekrarları yakalamaz.
-- Kaldığı yerden devam etme (resume) özelliği yoktur; program durdurulursa yeniden başlatıldığında manifest'in başından başlar.
-- Tek iş parçacığıyla çalışır; WET dosyaları sırayla işlenir.
-- Dil tespiti metnin ilk 4.000 karakterine bakar; çok dilli sayfalar yanlış sınıflandırılabilir.
-- Çıktı metni Common Crawl'ın ham metin çıkarımıdır; menü, alt bilgi ve çerez uyarıları gibi şablon metinler temizlenmez.
+- **Common Crawl terms:** access is governed by the [Common Crawl Terms of Use](https://commoncrawl.org/terms-of-use). Use a real contact address in the `User-Agent` and avoid excessive parallel requests.
+- **Copyright:** the collected texts belong to their respective websites. Get legal advice before redistributing the data or using it in a commercial model.
+- **Personal data (GDPR / KVKK):** web text may contain phone numbers, e-mail addresses, postal addresses and national ID numbers. This tool does **not** filter personal data; use a cleaning step such as ParqClean before training.
 
 ---
 
-## Sık sorulan sorular
+## Limitations
 
-**CommonCrawler nedir?**
-Common Crawl web arşivinin WET dosyalarını akış olarak okuyup Türkçe sayfaları `langid` ile tespit eden, SHA1 ile tekrarları silen ve sonucu `url` + `text` kolonlu Parquet dosyalarına yazan açık kaynak bir Python aracıdır.
-
-**Common Crawl verisini kullanmak için AWS hesabı gerekir mi?**
-Hayır. Araç, Common Crawl'ın herkese açık HTTPS uç noktasını (`data.commoncrawl.org`) kullanır; AWS hesabı, S3 erişimi veya Hugging Face hesabı gerekmez.
-
-**Hangi snapshot'ı seçmeliyim?**
-En güncel veri için en yeni `CC-MAIN-YYYY-WW` snapshot'ını seçin. Liste [commoncrawl.org/get-started](https://commoncrawl.org/get-started) adresinde yayınlanır. Farklı snapshot'lar farklı zamanlarda taranmış sayfalar içerir; daha büyük ve çeşitli bir korpus için birden fazla snapshot kullanabilirsiniz.
-
-**Common Crawl'daki Türkçe içerik oranı nedir?**
-Bizim ölçümümüzde incelenen sayfaların yaklaşık %1,3'ü Türkçe ve tekrarsızdı. Oran snapshot'a göre değişebilir.
-
-**Ne kadar disk alanı gerekir?**
-Yalnızca seçilen Türkçe metinler diske yazılır. Ölçümümüzde 300 sayfa yaklaşık 1 MB yer kapladı; 100.000 sayfa için birkaç yüz MB yeterlidir.
-
-**Başka diller için kullanılabilir mi?**
-Evet. `cc_tr_app.py` içindeki `if lang != "tr":` satırında dil kodunu (`en`, `de`, `ar`, `az` vb.) değiştirmeniz yeterlidir.
-
-**Bu veri doğrudan LLM eğitiminde kullanılabilir mi?**
-Ham Common Crawl metni gürültülüdür. Eğitimden önce kalite filtreleme, kişisel veri temizliği ve gerekirse near-duplicate temizliği yapılması önerilir. Bunun için ParqClean'i kullanabilirsiniz.
+- Deduplication is **exact** and only within a single run; it does not catch near-duplicates or duplicates across runs.
+- No resume: if stopped, the program starts again from the beginning of the manifest.
+- Single-threaded; WET files are processed sequentially.
+- Language detection only looks at the first 4,000 characters; multilingual pages may be misclassified.
+- Output text is Common Crawl's raw extraction; boilerplate such as menus, footers and cookie banners is not removed.
 
 ---
 
-## English summary
+## FAQ
 
-**CommonCrawler** is a lightweight, interactive Python tool that builds a **Turkish text corpus from Common Crawl**. It downloads a snapshot's `wet.paths.gz` manifest, **streams WET files over HTTPS** (no WARC download, no AWS/S3, no Hugging Face account), keeps `conversion` records longer than 120 characters, detects Turkish with `langid`, removes exact duplicates via SHA1, and writes **Parquet shards** (20,000 rows each) with `url` and `text` columns until the requested row count is reached. In a reference run on `CC-MAIN-2025-30`, it scanned 23,738 pages and kept 300 Turkish pages (~1.3%) in about 50 seconds. Pair it with **[ParqClean](https://github.com/brs-aydin/parqclean)** for normalization, PII (Turkish national ID) filtering and quality filtering before LLM training. Works for other languages by changing a single language code.
+**What is CommonCrawler?**
+An open-source Python tool that streams Common Crawl WET files, detects Turkish pages with `langid`, removes exact duplicates with SHA1 and writes the result to Parquet files with `url` and `text` columns.
 
-```bash
-pip install -r requirements.txt
-python cc_tr_app.py
-```
+**Do I need an AWS account to use Common Crawl data?**
+No. The tool uses Common Crawl's public HTTPS endpoint (`data.commoncrawl.org`); no AWS account, S3 access or Hugging Face account is needed.
+
+**Which snapshot should I pick?**
+Pick the newest `CC-MAIN-YYYY-WW` snapshot for the freshest data; the list is published at [commoncrawl.org/get-started](https://commoncrawl.org/get-started). Different snapshots contain pages crawled at different times, so combining several gives a larger, more diverse corpus.
+
+**How much of Common Crawl is Turkish?**
+In our measurement, about 1.3% of inspected pages were Turkish and unique. The ratio varies by snapshot.
+
+**How much disk space do I need?**
+Only the selected Turkish text is written. In our run 300 pages took about 1 MB; a few hundred MB is enough for 100,000 pages.
+
+**Can I use it for other languages?**
+Yes. Change the language code in the `if lang != "tr":` line of `cc_tr_app.py` (e.g. `en`, `de`, `ar`, `az`).
+
+**Can I train an LLM on this data directly?**
+Raw Common Crawl text is noisy. Apply quality filtering, personal-data removal and, ideally, near-duplicate removal first — ParqClean covers the first two.
 
 ---
 
-## Proje yapısı
+## Project structure
 
 ```text
 commoncrawler/
-├── cc_tr_app.py          # Ana uygulama: interaktif Türkçe veri çekme
-├── check_parquet_tr.py   # Parquet çıktısını hızlı kontrol
-├── requirements.txt      # Bağımlılıklar
-├── docs/screenshots/     # README ekran görüntüleri
-├── .gitignore            # out/ ve *.parquet git'e eklenmez
-├── LICENSE               # MIT lisansı
-└── README.md
+├── cc_tr_app.py          # Main app: interactive Turkish data collection
+├── check_parquet_tr.py   # Quick Parquet inspection
+├── requirements.txt      # Dependencies
+├── docs/screenshots/     # README screenshots
+├── .gitignore            # Keeps out/ and *.parquet out of git
+├── LICENSE               # MIT license
+├── README.md             # English documentation
+└── README.tr.md          # Turkish documentation
 ```
 
 ---
 
-## Lisans
+## License
 
-[MIT](LICENSE) lisansı ile dağıtılır. Ticari kullanım dahil serbestçe kullanabilir, değiştirebilir ve dağıtabilirsiniz; tek koşul lisans ve telif bildiriminin korunmasıdır. Toplanan web metinlerinin telif hakları bu lisansın kapsamında değildir; bkz. [Etik kullanım, telif ve KVKK](#etik-kullanım-telif-ve-kvkk).
+Released under the [MIT](LICENSE) license — free to use, modify and distribute, including commercially, as long as the license and copyright notice are kept. The copyright of collected web content is not covered by this license; see [Responsible use, copyright and privacy](#responsible-use-copyright-and-privacy).
 
 ---
 
-**Anahtar kelimeler:** Common Crawl Türkçe, Türkçe korpus, Türkçe veri seti, Türkçe dataset oluşturma, Türkçe LLM eğitim verisi, web crawling, WET dosyası, Parquet, dil tespiti, langid, NLP veri hazırlama, Turkish corpus, Turkish dataset, Common Crawl Turkish, LLM pretraining data.
+**Keywords:** Common Crawl Turkish, Turkish corpus, Turkish dataset, Turkish LLM training data, web crawling, WET files, Parquet, language detection, langid, NLP data preparation, LLM pretraining data, Türkçe korpus, Türkçe veri seti.
 
-Geliştiren: **Radius Teknoloji** · Barış Aydın
+Built by **Barış Aydın** · Radius Teknoloji
