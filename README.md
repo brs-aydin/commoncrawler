@@ -118,6 +118,9 @@ Adım adım:
 **Gereksinimler:** Python 3.10 veya üzeri (3.12 önerilir) ve internet bağlantısı.
 
 ```bash
+git clone https://github.com/brs-aydin/commoncrawler.git
+cd commoncrawler
+
 python -m venv .venv
 # Windows:
 .venv\Scripts\activate
@@ -277,7 +280,7 @@ Bu orana göre kabaca tahmin: **100.000 Türkçe sayfa** için birkaç milyon ka
 
 ## ParqClean ile temizleme
 
-Common Crawl metinleri menü, çerez uyarısı, telefon numarası gibi gürültüler içerir. Kardeş proje **ParqClean**, bu çıktıyı doğrudan girdi olarak alıp NFKC normalizasyonu, mojibake düzeltme, TC Kimlik No içeren satırları eleme, alfabe filtresi ve tekrar silme uygular.
+Common Crawl metinleri menü, çerez uyarısı, telefon numarası gibi gürültüler içerir. Kardeş proje **[ParqClean](https://github.com/brs-aydin/parqclean)**, bu çıktıyı doğrudan girdi olarak alıp NFKC normalizasyonu, mojibake düzeltme, TC Kimlik No içeren satırları eleme, alfabe filtresi ve tekrar silme uygular.
 
 ```mermaid
 flowchart LR
@@ -337,7 +340,7 @@ Ham Common Crawl metni gürültülüdür. Eğitimden önce kalite filtreleme, ki
 
 ## English summary
 
-**CommonCrawler** is a lightweight, interactive Python tool that builds a **Turkish text corpus from Common Crawl**. It downloads a snapshot's `wet.paths.gz` manifest, **streams WET files over HTTPS** (no WARC download, no AWS/S3, no Hugging Face account), keeps `conversion` records longer than 120 characters, detects Turkish with `langid`, removes exact duplicates via SHA1, and writes **Parquet shards** (20,000 rows each) with `url` and `text` columns until the requested row count is reached. In a reference run on `CC-MAIN-2025-30`, it scanned 23,738 pages and kept 300 Turkish pages (~1.3%) in about 50 seconds. Pair it with **ParqClean** for normalization, PII (Turkish national ID) filtering and quality filtering before LLM training. Works for other languages by changing a single language code.
+**CommonCrawler** is a lightweight, interactive Python tool that builds a **Turkish text corpus from Common Crawl**. It downloads a snapshot's `wet.paths.gz` manifest, **streams WET files over HTTPS** (no WARC download, no AWS/S3, no Hugging Face account), keeps `conversion` records longer than 120 characters, detects Turkish with `langid`, removes exact duplicates via SHA1, and writes **Parquet shards** (20,000 rows each) with `url` and `text` columns until the requested row count is reached. In a reference run on `CC-MAIN-2025-30`, it scanned 23,738 pages and kept 300 Turkish pages (~1.3%) in about 50 seconds. Pair it with **[ParqClean](https://github.com/brs-aydin/parqclean)** for normalization, PII (Turkish national ID) filtering and quality filtering before LLM training. Works for other languages by changing a single language code.
 
 ```bash
 pip install -r requirements.txt
