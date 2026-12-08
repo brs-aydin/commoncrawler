@@ -1,4 +1,4 @@
-# CommonCrawler — Common Crawl'dan Türkçe Metin Korpusu (Dataset) Oluşturma Aracı
+# CommonCrawler: Common Crawl'dan Türkçe Metin Korpusu (Dataset) Oluşturma Aracı
 
 [English](README.md) | **Türkçe**
 

@@ -1,4 +1,4 @@
-# CommonCrawler — Build a Turkish Text Corpus from Common Crawl
+# CommonCrawler: Build a Turkish Text Corpus from Common Crawl
 
 **English** | [Türkçe](README.tr.md)
 
@@ -93,7 +93,7 @@ Step by step:
 2. **Streaming:** each WET file is opened as an HTTP stream and parsed record by record with `warcio`. Nothing is saved to disk. Network errors are retried 4 times.
 3. **Record selection:** only `conversion` records (plain text extracted from HTML) are processed; the `WARC-Target-URI` header becomes the source URL.
 4. **Length filter:** texts shorter than 120 characters (empty pages, redirects, error pages) are skipped.
-5. **Language detection:** the first 4,000 characters are classified with [`langid`](https://github.com/saffsd/langid.py); only pages labelled `tr` are kept. `langid` is pure Python — no compilation or model download.
+5. **Language detection:** the first 4,000 characters are classified with [`langid`](https://github.com/saffsd/langid.py); only pages labelled `tr` are kept. `langid` is pure Python, so there is nothing to compile or download.
 6. **Deduplication:** a SHA1 hash of the text is computed; if the same text appears again it is skipped (exact dedup).
 7. **Sharding:** a new Parquet file is written every 20,000 rows. When the target is reached, the last shard is written and the program exits.
 8. **Politeness:** waits 0.1–0.3 s between WET files and sends a `User-Agent` that includes your contact e-mail.
@@ -107,7 +107,7 @@ Step by step:
 - ♻️ **Exact dedup:** identical pages are removed via SHA1 hashes.
 - 🔗 **Source URLs kept:** every row carries the page URL, enabling per-domain filtering and attribution.
 - 📦 **Parquet shards:** 20,000-row files that work directly with big-data tooling.
-- 💬 **Interactive:** no CLI flags to remember — the tool asks for what it needs and validates it.
+- 💬 **Interactive:** no CLI flags to remember; the tool asks for what it needs and validates it.
 - 🎯 **Target-driven:** stops at the requested row count; the same command works for a 1,000-row test or a 1M-row corpus.
 - 🪶 **Lightweight:** just 4 Python packages; no AWS, Hugging Face account, GPU or Spark.
 - 🧪 **Inspection tool:** `check_parquet_tr.py` for a quick look at the output.
@@ -335,7 +335,7 @@ Only the selected Turkish text is written. In our run 300 pages took about 1 MB;
 Yes. Change the language code in the `if lang != "tr":` line of `cc_tr_app.py` (e.g. `en`, `de`, `ar`, `az`).
 
 **Can I train an LLM on this data directly?**
-Raw Common Crawl text is noisy. Apply quality filtering, personal-data removal and, ideally, near-duplicate removal first — ParqClean covers the first two.
+Raw Common Crawl text is noisy. Apply quality filtering, personal-data removal and, ideally, near-duplicate removal first. ParqClean covers the first two.
 
 ---
 
@@ -357,7 +357,7 @@ commoncrawler/
 
 ## License
 
-Released under the [MIT](LICENSE) license — free to use, modify and distribute, including commercially, as long as the license and copyright notice are kept. The copyright of collected web content is not covered by this license; see [Responsible use, copyright and privacy](#responsible-use-copyright-and-privacy).
+Released under the [MIT](LICENSE) license. You can use, modify and distribute it freely, including commercially, as long as the license and copyright notice are kept. The copyright of collected web content is not covered by this license; see [Responsible use, copyright and privacy](#responsible-use-copyright-and-privacy).
 
 ---
 
